@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { cv, gaIcon, root, type Lang } from "@/lib/site";
-import { Arrow } from "./Marks";
+import { cv, root, type Lang } from "@/lib/site";
+import { Arrow, Mark } from "./Marks";
 
 function HomeLogo({ lang }: { lang: Lang }) {
-  const mask = useId();
   return (
     <a
       className="brand"
@@ -14,24 +13,7 @@ function HomeLogo({ lang }: { lang: Lang }) {
         lang === "fr" ? "Guilhem Albus, accueil" : "Guilhem Albus, home"
       }
     >
-      <svg viewBox="0 0 576 498" aria-hidden="true">
-        {/* Keep the metal and glass of the favicon, without its square background. */}
-        <clipPath id={mask}>
-          <path d="M480 90C400 29 303 16 202 46C83 78 7 172 9 278C9 388 97 474 219 475C321 475 384 405 403 300H374C356 363 306 407 243 408C171 408 121 358 121 281C121 182 211 116 313 115Q394 115 454 149Z" />
-          <path
-            clipRule="evenodd"
-            d="M386 69L571 463H452L395 302H299L251 408Q229 408 205 402L258 302L158 304L186 273H268ZM310 273L358 168L405 273Z"
-          />
-        </clipPath>
-        <g clipPath={`url(#${mask})`}>
-          <image href={gaIcon} width="576" height="576" />
-          <path
-            className="sheen"
-            d="M-120 0H-48L-226 498H-298Z"
-            fill="#ffdfaa"
-          />
-        </g>
-      </svg>
+      <Mark />
     </a>
   );
 }

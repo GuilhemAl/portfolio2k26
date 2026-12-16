@@ -91,8 +91,8 @@ html.still .home canvas {
     );
     animation: aperture 1.45s var(--focus) both;
   }
-  html:not(.still) .brand:is(:hover, :focus-visible) .sheen {
-    animation: polish 780ms var(--focus);
+  html:not(.still) .brand:is(:hover, :focus-visible) ellipse {
+    animation: glimmer 440ms var(--focus);
   }
   html:not(.still) .hero .tag svg {
     animation: align 1.3s var(--glide) backwards;
@@ -253,16 +253,9 @@ html.still .home canvas {
     opacity: 0;
   }
 }
-@keyframes polish {
-  0% {
-    opacity: 0;
-  }
+@keyframes glimmer {
   50% {
-    opacity: 0.42;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(900px);
+    stroke: color-mix(in srgb, currentColor 28%, var(--text));
   }
 }
 @keyframes foil {

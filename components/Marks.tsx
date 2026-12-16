@@ -3,14 +3,16 @@ export function Mark() {
     <svg
       aria-hidden="true"
       className="mark"
-      viewBox="0 0 64 48"
+      viewBox="-2.5 0 64 48"
+      shapeRendering="geometricPrecision"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.45"
+      strokeWidth="1.55"
     >
       {Array.from({ length: 8 }, (_, i) => (
         <ellipse
           key={i}
+          style={{ animationDelay: `${i * 45}ms` }}
           cx={16 + i * 4.5}
           cy="24"
           rx={12.3 - i * 0.44}
