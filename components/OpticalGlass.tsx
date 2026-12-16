@@ -134,74 +134,127 @@ export function animateOptics(
   };
 }
 
-// Each pair gives the bevels a face with width and depth. The surfaces catch
-// the moving light at different angles and are projected onto the photograph.
+// Bevelled glass, lit by a moving source. Each vertical blade rotates about
+// its long axis in front of the portrait. The underlying photo stays fixed.
 const prisms = [
-  { centre: 0.16, width: 0.035, depth: 0.39, lean: 0.023 },
-  { centre: 0.26, width: 0.062, depth: 0.21, lean: 0.018 },
-  { centre: 0.4, width: 0.044, depth: 0.46, lean: -0.009 },
-  { centre: 0.49, width: 0.055, depth: 0.31, lean: 0.013 },
-  { centre: 0.6, width: 0.087, depth: 0.14, lean: -0.013 },
-  { centre: 0.73, width: 0.063, depth: 0.33, lean: -0.035 },
-  { centre: 0.86, width: 0.084, depth: 0.49, lean: -0.023 },
-  { centre: 0.965, width: 0.038, depth: 0.26, lean: -0.011 },
+  [0.07, 0.038, 0.11],
+  [0.16, 0.065, 0.2],
+  [0.27, 0.071, 0.17],
+  [0.4, 0.086, 0.26],
+  [0.52, 0.045, 0.1],
+  [0.64, 0.072, 0.24],
+  [0.77, 0.052, 0.15],
+  [0.87, 0.084, 0.2],
+  [0.98, 0.068, 0.23],
 ];
-
 type BeamPosition = { x: number; y: number; scroll: number };
+const clamp = (v: number) => Math.max(0, Math.min(v, 1));
+const copper = (alpha: number) => `rgba(255,103,23,${clamp(alpha)})`;
+const gold = (alpha: number) => `rgba(255,214,138,${clamp(alpha)})`;
 
 function drawGlass(
-  { context, width, height }: OpticalFrame,
+  { context: c, width, height, elapsed }: OpticalFrame,
   position: BeamPosition,
 ) {
-  const region = Math.min(width * (width <= 720 ? 0.2 : 0.16), 320);
-  const origin = width - region;
-  const camera = position.x * 0.16;
-  const flareY = 0.83 + position.y * 0.13 - position.scroll * 0.24;
-  context.globalCompositeOperation = "lighter";
-
-  for (const [index, prism] of prisms.entries()) {
-    const facing = Math.pow(
-      0.5 + 0.5 * Math.cos(1 + index * 0.75 - position.x * 1.25),
-      2,
+  const time = elapsed / 1000;
+  const drift = Math.sin(time * 0.9);
+  const sweep = 0.5 + 0.5 * Math.sin(time * 1.03 - 1.08 + position.x * 0.75);
+  const span = Math.min(width * (width <= 800 ? 0.22 : 0.18), 440);
+  const origin = width - span;
+  const light = clamp(
+    0.24 + sweep * 0.55 + position.y * 0.25 - position.scroll * 0.52,
+  );
+  const focusY = height * (0.08 + light * 0.85);
+  c.globalCompositeOperation = "lighter";
+  for (const [i, [center, thickness, depth]] of prisms.entries()) {
+    const entry = (1 - clamp((time - i * 0.065) / 1.45)) ** 3;
+    const theta =
+      0.47 * Math.sin(time * 0.93 + i * 0.65) +
+      0.39 * position.x +
+      entry * 1.42 +
+      position.scroll * 0.9;
+    const sin = Math.sin(theta),
+      cos = Math.cos(theta);
+    const lean = 0.022 * Math.sin(time * 0.63 + i * 0.94) + position.x * 0.045;
+    const camera = 0.48 * position.x + 0.21 * drift - 0.52 * position.scroll;
+    const project = (x: number, z: number) => {
+      const behind = depth + z * cos - x * sin;
+      const scale = 1 / (1 + behind * 0.23);
+      return (
+        origin +
+        span *
+          (0.5 +
+            (center - 0.5 + x * cos + z * sin + camera * behind) * scale +
+            entry * 0.51)
+      );
+    };
+    const edge = project(-thickness / 2, -depth * 0.41);
+    const far = project(thickness / 2, -depth * 0.41);
+    const bevel = project(
+      sin > 0 ? thickness / 2 : -thickness / 2,
+      depth * 0.41,
     );
-    const perspective = 1 / (1 + prism.depth * 0.3);
-    const front =
-      (prism.centre - 0.5 + camera * prism.depth) * perspective + 0.5;
-    const flare = Math.min(
-      0.96,
-      flareY + 0.075 * Math.sin(index * 2.4 + position.x * 1.1),
+    const intensity = Math.pow(
+      0.5 + 0.5 * Math.cos(time * 1.94 - i * 0.69 + position.x * 2.5),
+      3,
     );
-    const reflection = context.createLinearGradient(0, 0, 0, height);
-    reflection.addColorStop(0, "transparent");
-    reflection.addColorStop(0.23, "rgba(255,232,201,0.07)");
-    reflection.addColorStop(
-      Math.max(0.24, flare - 0.19),
-      "rgba(255,145,76,0.035)",
-    );
-    reflection.addColorStop(flare, `rgba(255,146,69,${0.13 + 0.46 * facing})`);
-    reflection.addColorStop(1, "transparent");
-
-    const edge = origin + front * region;
-    const bottom = edge + prism.lean * region;
-    const thickness = prism.width * region * perspective;
-    context.strokeStyle = reflection;
-    context.lineWidth = 0.8;
-    context.beginPath();
-    context.moveTo(edge, 0);
-    context.lineTo(bottom, height);
-    context.stroke();
-
-    context.globalAlpha = 0.15 + 0.21 * facing;
-    context.fillStyle = reflection;
-    context.beginPath();
-    context.moveTo(edge, 0);
-    context.lineTo(edge + thickness, 0);
-    context.lineTo(bottom + thickness * 0.7, height);
-    context.lineTo(bottom, height);
-    context.closePath();
-    context.fill();
-    context.globalAlpha = 1;
+    const hot = height * (0.11 * Math.sin(i * 0.94 + time * 1.11)) + focusY;
+    const r = height * (0.19 + intensity * 0.15);
+    const energy = 0.34 + 0.48 * intensity + 0.17 * (1 - entry);
+    const reflection = c.createLinearGradient(0, hot - r, 0, hot + r);
+    reflection.addColorStop(0, copper(0));
+    reflection.addColorStop(0.38, copper(0.22 * energy));
+    reflection.addColorStop(0.5, gold(energy));
+    reflection.addColorStop(0.61, copper(0.54 * energy));
+    reflection.addColorStop(1, copper(0));
+    c.save();
+    c.transform(1, 0, (lean * span) / height, 1, 0, 0);
+    c.fillStyle = reflection;
+    c.globalAlpha = 0.38;
+    c.fillRect(edge, 0, far - edge, height);
+    c.globalAlpha = 0.19;
+    c.fillRect(bevel, 0, (sin > 0 ? far : edge) - bevel, height);
+    c.globalAlpha = 1;
+    c.fillRect(edge, 0, 1.3, height);
+    c.fillRect(far, 0, 0.72, height);
+    const facet = c.createLinearGradient(edge, 0, far, 0);
+    facet.addColorStop(0, gold(0.08 + 0.18 * intensity));
+    facet.addColorStop(0.24, copper(0.024));
+    facet.addColorStop(0.88, copper(0.014));
+    facet.addColorStop(1, gold(0.12));
+    c.fillStyle = facet;
+    c.fillRect(edge, 0, far - edge, height);
+    if (intensity > 0.03) {
+      const radius = span * (0.23 + 0.4 * intensity);
+      c.translate(edge, hot);
+      c.scale(1, 1.67);
+      const halo = c.createRadialGradient(0, 0, 0, 0, 0, radius);
+      halo.addColorStop(0, gold(0.88 * intensity));
+      halo.addColorStop(0.046, copper(0.71 * intensity));
+      halo.addColorStop(0.24, copper(0.32 * intensity));
+      halo.addColorStop(1, copper(0));
+      c.fillStyle = halo;
+      c.fillRect(-radius, -radius, 2 * radius, 2 * radius);
+    }
+    c.restore();
   }
+  // Glint crossing the edges as light moves between the glass faces.
+  const cx = origin + span * (0.59 + 0.26 * Math.cos(time * 1.21 + position.x));
+  const beam = c.createLinearGradient(origin - 0.32 * span, 0, width, 0);
+  beam.addColorStop(0, copper(0));
+  beam.addColorStop(0.48, copper(0.38));
+  beam.addColorStop(
+    clamp((cx - origin + 0.32 * span) / (span * 1.32)),
+    gold(0.94),
+  );
+  beam.addColorStop(1, copper(0.12));
+  c.save();
+  c.translate(0, focusY);
+  c.transform(1, 0.028 * drift, 0, 1, 0, -0.028 * drift * cx);
+  c.fillStyle = beam;
+  c.globalAlpha = 0.42 + 0.41 * Math.cos(time * 2.06);
+  c.fillRect(origin - 0.32 * span, -0.5, span * 1.32, 1);
+  c.restore();
 }
 
 export function OpticalGlass() {
@@ -214,16 +267,12 @@ export function OpticalGlass() {
     const position: BeamPosition = { x: 0, y: 0, scroll: 0 };
     const target: BeamPosition = { x: 0, y: 0, scroll: 0 };
     const renderer = animateOptics(canvas, (frame) => {
-      const ease = 1 - Math.exp(-frame.delta / 112);
+      const ease = 1 - Math.exp(-frame.delta / 145);
       position.x += (target.x - position.x) * ease;
       position.y += (target.y - position.y) * ease;
       position.scroll += (target.scroll - position.scroll) * ease;
       drawGlass(frame, position);
-      return (
-        Math.abs(target.x - position.x) > 0.004 ||
-        Math.abs(target.y - position.y) > 0.004 ||
-        Math.abs(target.scroll - position.scroll) > 0.004
-      );
+      return true;
     });
 
     function handlePointer(event: PointerEvent) {

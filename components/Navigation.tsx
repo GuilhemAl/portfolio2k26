@@ -21,6 +21,12 @@ export function Navigation({ lang }: { lang: Lang }) {
   const opener = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (document.documentElement.classList.contains("still")) {
+      const id = requestAnimationFrame(() => setPaused(true));
+      return () => cancelAnimationFrame(id);
+    }
+  }, []);
+  useEffect(() => {
     const parts = document.querySelectorAll<HTMLElement>("[data-chapter]");
     const update = () => {
       setTop(window.scrollY < 20);
@@ -115,6 +121,23 @@ export function Navigation({ lang }: { lang: Lang }) {
     </a>
   );
   const light = !home ? active !== "contact" : active === "profil";
+  const motionLabel = paused
+    ? fr
+      ? "Relancer les animations"
+      : "Resume motion"
+    : fr
+      ? "Suspendre les animations"
+      : "Pause motion";
+  function toggleMotion() {
+    document.documentElement.classList.remove("intro");
+    document.documentElement.classList.toggle("still", !paused);
+    setPaused(!paused);
+    try {
+      sessionStorage.setItem("reduced-motion", paused ? "0" : "1");
+    } catch {
+      // The control still works for the current page.
+    }
+  }
   return (
     <>
       <a className="skip" href="#main">
@@ -139,6 +162,15 @@ export function Navigation({ lang }: { lang: Lang }) {
           {nav}
         </nav>
         <div className="tools">
+          {(!home || !top) && (
+            <button
+              className="motion compact"
+              onClick={toggleMotion}
+              aria-label={motionLabel}
+              title={motionLabel}
+              aria-pressed={paused}
+            />
+          )}
           {langs}
           {contact}
         </div>
@@ -180,18 +212,21 @@ export function Navigation({ lang }: { lang: Lang }) {
           {contact}
         </nav>
         {langs}
+        <button
+          className="menuMotion"
+          onClick={toggleMotion}
+          aria-pressed={paused}
+        >
+          {motionLabel}
+        </button>
       </dialog>
       {home && (
         <button
           className="motion"
           aria-pressed={paused}
-          aria-label={
-            fr ? "Mettre les effets lumineux en pause" : "Pause light effects"
-          }
-          onClick={() => {
-            document.documentElement.classList.toggle("still", !paused);
-            setPaused(!paused);
-          }}
+          aria-label={motionLabel}
+          title={motionLabel}
+          onClick={toggleMotion}
         >
           {paused
             ? fr

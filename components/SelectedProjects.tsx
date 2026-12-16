@@ -20,13 +20,17 @@ export function SelectedProjects({ lang }: { lang: Lang }) {
         aria-hidden="true"
         href={projectHref(lang, chosen.slug)}
       >
-        <Image
-          key={chosen.slug}
-          src={"/images/" + chosen.image + ".webp"}
-          fill
-          alt=""
-          unoptimized
-        />
+        {projects.map(({ image }) => (
+          <Image
+            key={image}
+            className={image === chosen.image ? "current " + image : image}
+            src={"/images/" + image + ".webp"}
+            fill
+            alt=""
+            unoptimized
+          />
+        ))}
+        <span key={chosen.slug} className="glint" />
       </a>
       <div className="pieces">
         {projects.map((p, i) => (
@@ -35,6 +39,7 @@ export function SelectedProjects({ lang }: { lang: Lang }) {
             href={projectHref(lang, p.slug)}
             className={i === active ? "selected" : ""}
             onFocus={() => select(i)}
+            onPointerDown={() => select(i)}
             onPointerEnter={(e) => {
               if (e.pointerType === "mouse") select(i);
             }}

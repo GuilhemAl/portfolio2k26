@@ -644,6 +644,7 @@ figcaption {
   margin: 15px 0 35px;
 }
 .cover {
+  display: block;
   grid-column: 2;
   grid-row: 1/-1;
   width: 100%;
@@ -656,10 +657,12 @@ figcaption {
 .cover img {
   object-fit: cover;
 }
-.cover.fibres img {
+.case .cover.fibres img,
+.cover img.fibres {
   object-position: 70% 50%;
 }
-.cover.prisme img {
+.case .cover.prisme img,
+.cover img.prisme {
   object-position: 77% 50%;
 }
 .pieces {

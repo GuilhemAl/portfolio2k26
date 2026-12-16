@@ -1,0 +1,349 @@
+/* The portrait and the text never move together. Light connects the chapters. */
+:root {
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --focus: cubic-bezier(0.65, 0, 0.24, 1);
+}
+.motion.compact {
+  position: static;
+  color: var(--text);
+  margin-right: -14px;
+}
+.menuMotion {
+  color: var(--sub);
+  padding: 16px 5px;
+}
+.work .cover img {
+  opacity: 0;
+}
+.work .cover img.current {
+  opacity: 1;
+}
+.hero h1 span {
+  display: block;
+}
+.portrait canvas {
+  mask-image: linear-gradient(90deg, transparent 80%, #000 86%);
+}
+@media (max-width: 800px) {
+  .portrait canvas {
+    mask-image: linear-gradient(90deg, transparent 76%, #000 83%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menuMotion,
+  .home canvas {
+    display: none !important;
+  }
+}
+html.still .home canvas {
+  display: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  html:not(.still) .cover.memoire {
+    view-transition-name: memoire;
+  }
+  html:not(.still) .cover.fibres {
+    view-transition-name: tutoriel;
+  }
+  html:not(.still) .cover.prisme {
+    view-transition-name: portfolio;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 560ms;
+    animation-timing-function: var(--glide);
+  }
+  ::view-transition-old(root) {
+    animation-duration: 260ms;
+  }
+  ::view-transition-new(root) {
+    animation-duration: 420ms;
+  }
+  html.intro:not(:has(:target)) .hero h1 span,
+  html.intro:not(:has(:target)) .hero h1 em {
+    animation: letterpress 900ms var(--glide) backwards;
+  }
+  html.intro:not(:has(:target)) .hero h1 em {
+    animation-delay: 145ms;
+  }
+  html.intro:not(:has(:target)) .hero .message {
+    animation: clarity 800ms 315ms var(--glide) backwards;
+  }
+  html.intro:not(:has(:target)) .portrait:before {
+    content: "";
+    position: absolute;
+    inset: 0 -70% 0 0;
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+      97deg,
+      transparent 17%,
+      #fd93430d 22%,
+      #ffb26875 23%,
+      #230c0399 23.2%,
+      #070200ad 28%,
+      #ff994413 28.5%,
+      #1d0d06a6 28.8%,
+      #000b 45%,
+      #0007 100%
+    );
+    animation: aperture 1.45s var(--focus) both;
+  }
+  html:not(.still) .mast .mark ellipse {
+    stroke-dasharray: 125;
+    animation: engrave 1.25s var(--glide) backwards;
+    transform-box: fill-box;
+  }
+  html:not(.still) .mast .mark ellipse:nth-child(even) {
+    animation-delay: 0.14s;
+  }
+  html:not(.still) .mast .mark ellipse:nth-child(3n) {
+    animation-delay: 0.26s;
+  }
+  html:not(.still) .brand:hover ellipse {
+    animation: engrave-again 0.85s var(--glide) backwards;
+  }
+  html:not(.still) .hero .tag svg {
+    animation: align 1.3s var(--glide) backwards;
+  }
+  html:not(.still) .work .cover img {
+    transition: opacity 460ms var(--focus);
+  }
+  html:not(.still) .work .cover .glint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 35%,
+      #fff5d619 45%,
+      #ffc77d4d 47%,
+      #fff7e914 48%,
+      transparent 65%
+    );
+    animation: foil 920ms var(--glide) both;
+  }
+  html:not(.still) .pieces a svg {
+    transition: translate 400ms var(--glide);
+  }
+  html:not(.still) .pieces a.selected svg {
+    translate: -6px 6px;
+  }
+  html:not(.still) .pieces a {
+    position: relative;
+  }
+  html:not(.still) .pieces a:before {
+    content: "";
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--accent),
+      #fc895362 60%,
+      transparent
+    );
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 520ms var(--glide);
+  }
+  html:not(.still) .pieces a.selected:before {
+    scale: 1 1;
+  }
+  html:not(.still) #drawer[open] {
+    animation: openMenu 480ms var(--glide) both;
+  }
+  html:not(.still) #drawer[open] nav a {
+    animation: letterpress 540ms var(--glide) backwards;
+  }
+  #drawer nav a:nth-child(2) {
+    animation-delay: 50ms !important;
+  }
+  #drawer nav a:nth-child(3) {
+    animation-delay: 100ms !important;
+  }
+  #drawer nav a:nth-child(4) {
+    animation-delay: 150ms !important;
+  }
+  #drawer nav a:nth-child(5) {
+    animation-delay: 200ms !important;
+  }
+  html:not(.still) .filaments[data-fibres-active] img {
+    opacity: 0.28;
+    transition: opacity 0.42s;
+  }
+  html:not(.still) .case article h1 em {
+    animation: letterpress 0.85s 0.1s var(--glide) backwards;
+  }
+
+  /* Native scroll timelines enhance the static composition without intercepting scrolling. */
+  @supports (animation-timeline: view()) {
+    html:not(.still) .profile figure {
+      animation: print-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    html:not(.still) .profile h2,
+    html:not(.still) .journey h2,
+    html:not(.still) .end h2 {
+      animation: heading-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 27%;
+    }
+    html:not(.still) .hero .identity {
+      animation: leave-title linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 50svh;
+    }
+    html:not(.still) .work .cover {
+      animation: unveil linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 66%;
+    }
+    html:not(.still) .journey .steps h3:after {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, #ff743cc4, #ffce90 95%, transparent);
+      transform-origin: left;
+      animation: trace linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+    html:not(.still) .journey .steps article:nth-child(2) h3:after {
+      animation-range: cover 10% cover 43%;
+    }
+    html:not(.still) .journey .steps article:nth-child(3) h3:after {
+      animation-range: cover 20% cover 55%;
+    }
+    @media (max-width: 800px) {
+      html:not(.still) .journey .steps h3:after {
+        display: none;
+      }
+    }
+  }
+}
+@keyframes align {
+  from {
+    transform: rotate(-145deg) scale(0.5);
+  }
+}
+@keyframes letterpress {
+  from {
+    opacity: 0.02;
+    clip-path: inset(0 -20% 100% -20%);
+    transform: translateY(0.32em);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-20% -20% -20% -20%);
+    transform: none;
+  }
+}
+@keyframes clarity {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes aperture {
+  from {
+    translate: -38% 0;
+    opacity: 0.94;
+  }
+  68% {
+    opacity: 0.83;
+  }
+  to {
+    translate: 99% 0;
+    opacity: 0;
+  }
+}
+@keyframes engrave {
+  from {
+    stroke-dashoffset: 125;
+  }
+}
+@keyframes engrave-again {
+  from {
+    stroke-dashoffset: 125;
+  }
+}
+@keyframes foil {
+  from {
+    translate: -90% 0;
+  }
+  to {
+    translate: 90% 0;
+  }
+}
+@keyframes openMenu {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes print-in {
+  from {
+    clip-path: inset(6% 40% 6% 40%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes heading-in {
+  from {
+    clip-path: inset(0 -10% 70% -10%);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(-12% -10% -14% -10%);
+    opacity: 1;
+  }
+}
+@keyframes leave-title {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8svh;
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(0 65% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes trace {
+  from {
+    scale: 0 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  to {
+    scale: 1;
+    opacity: 0.16;
+  }
+}
+html.still *,
+html.still *:before,
+html.still *:after,
+html.still::view-transition-group(*),
+html.still::view-transition-new(*),
+html.still::view-transition-old(*) {
+  animation: none !important;
+  transition: none !important;
+}

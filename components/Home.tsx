@@ -106,7 +106,7 @@ export function Home({ lang }: { lang: Lang }) {
         <div className="identity">
           <Role lang={lang} />
           <h1>
-            Guilhem <em>Albus</em>
+            <span>Guilhem</span> <em>Albus</em>
           </h1>
         </div>
         <div className="message">
