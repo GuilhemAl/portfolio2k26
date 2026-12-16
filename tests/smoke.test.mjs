@@ -1,54 +1,64 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
 import test from "node:test";
-
-const root = process.cwd();
-const read = (path) => readFileSync(join(root, path), "utf8");
-
-test("the floating CV link targets the current public PDF", () => {
-  const cvFloat = read("components/CVFloat.tsx");
-  const pdfs = readdirSync(join(root, "public")).filter((name) =>
-    name.endsWith(".pdf"),
+const read = (path) => readFileSync(path, "utf8");
+const pages = ["(fr)", "en"];
+test("the public CV keeps its printed QR code URL", () => {
+  const file = "Guilhem Albus — CV.pdf";
+  assert.deepEqual(
+    readdirSync("public").filter((p) => p.endsWith(".pdf")),
+    [file],
   );
-
-  assert.deepEqual(pdfs, ["Guilhem Albus \u2014 CV.pdf"]);
-  assert.match(cvFloat, /href="\/Guilhem%20Albus%20%E2%80%94%20CV\.pdf"/);
-  assert.doesNotMatch(cvFloat, /Chef%20de%20Projet%20IT/);
+  assert.ok(
+    read("lib/site.ts").includes('"/' + encodeURIComponent(file) + '"'),
+  );
+  assert.equal(read("public/" + file).slice(0, 5), "%PDF-");
+  for (const name of ["Navigation", "Contact"])
+    assert.match(read("components/" + name + ".tsx"), /href=\{cv\}/);
 });
-
-test("Open Graph metadata points to the static hero preview image", () => {
+test("social previews use the custom domain", () => {
   const site = read("lib/site.ts");
-  const layout = read("app/layout.tsx");
-  const imagePath = join(root, "public", "og-image-v2.png");
-
-  assert.match(site, /ogImage:\s*"\/og-image-v2\.png"/);
-  assert.match(layout, /openGraph:/);
-  assert.match(layout, /twitter:/);
-  assert.ok(existsSync(imagePath));
-  assert.ok(statSync(imagePath).size > 0);
+  assert.match(site, /https:\/\/guilhem-albus\.com/);
+  assert.doesNotMatch(site, /VERCEL_URL/);
+  for (const token of [
+    "og-image-v2.png",
+    "openGraph:",
+    "twitter:",
+    "canonical:",
+    "languages:",
+  ])
+    assert.ok(site.includes(token), token);
+  const png = readFileSync("public/og-image-v2.png");
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
 });
-
-test("the expected App Router pages exist", () => {
-  [
-    "app/page.tsx",
-    "app/about/page.tsx",
-    "app/academics/page.tsx",
-    "app/contact/page.tsx",
-    "app/experience/page.tsx",
-    "app/skills/page.tsx",
-  ].forEach((path) => assert.ok(existsSync(join(root, path)), path));
+test("both languages include the existing routes and project details", () => {
+  for (const lang of pages) {
+    for (const file of [
+      "layout.tsx",
+      "page.tsx",
+      "[section]/page.tsx",
+      (lang === "en" ? "projects" : "projets") + "/[slug]/page.tsx",
+    ])
+      assert.ok(existsSync("app/" + lang + "/" + file), file);
+  }
+  for (const route of ["about", "contact", "experience", "skills", "academics"])
+    assert.ok(read("lib/site.ts").includes(route + ":"));
+  const projects = read("lib/projects.ts");
+  for (const slug of ["memoire", "tutoriel", "portfolio"])
+    assert.ok(projects.includes('slug: "' + slug + '"'));
+  assert.doesNotMatch(projects, /github\.com/);
 });
-
-test("the old CV filename is not referenced anymore", () => {
-  const files = [
-    "app/layout.tsx",
-    "components/CVFloat.tsx",
-    "lib/content.ts",
-    "lib/site.ts",
-  ];
-
-  files.forEach((file) => {
-    assert.doesNotMatch(read(file), /CV Guilhem ALBUS - Chef de Projet IT/);
-  });
+test("the new assets are present and the legacy job search is gone", () => {
+  for (const name of ["refraction", "guilhem", "prisme", "fibres", "memoire"])
+    assert.ok(statSync("public/images/" + name + ".webp").size > 1000);
+  const source = ["Home", "BackgroundDetails", "Contact"]
+    .map((n) => read("components/" + n + ".tsx"))
+    .join("\n");
+  assert.match(source, /PwC France/);
+  assert.match(source, /SKEMA/);
+  assert.doesNotMatch(
+    source,
+    /Je recherche une alternance|Je vise une alternance|cycle en V|CV Guilhem ALBUS - Chef de Projet IT|photo\.jpeg/i,
+  );
 });

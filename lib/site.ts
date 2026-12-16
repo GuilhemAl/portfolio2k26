@@ -1,11 +1,69 @@
-export const site = {
-  name: "Guilhem Albus",
-  title: "Guilhem Albus - Portfolio",
-  description: "Portfolio personnel de Guilhem Albus.",
-  ogImage: "/og-image-v2.png",
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000"),
+import type { Metadata } from "next";
+
+export type Lang = "fr" | "en";
+export const root = (lang: Lang) => (lang === "en" ? "/en" : "/");
+export const prefix = (lang: Lang) => (lang === "en" ? "/en" : "");
+export const cv = "/Guilhem%20Albus%20%E2%80%94%20CV.pdf";
+export const origin = "https://guilhem-albus.com";
+export const repo = "https://github.com/GuilhemAl/portfolio2k26";
+export const contacts = [
+  ["E-mail", "albusguilhem@gmail.com", "mailto:albusguilhem@gmail.com"],
+  ["Tel.", "06 95 63 65 30", "tel:+33695636530"],
+  ["LinkedIn", "Guilhem Albus", "https://www.linkedin.com/in/guilhem-albus/"],
+  ["GitHub", "GuilhemAl", "https://github.com/GuilhemAl"],
+] as const;
+export const sections = {
+  about: ["Profil", "Profile"],
+  experience: ["Expérience", "Experience"],
+  academics: ["Formation", "Education"],
+  skills: ["Compétences", "Skills"],
+  contact: ["Contact", "Contact"],
 };
+export type Section = keyof typeof sections;
+export function meta(
+  lang: Lang,
+  name?: string,
+  path = { fr: "/", en: "/en" },
+  summary?: string,
+): Metadata {
+  const fr = lang === "fr";
+  const headline = fr
+    ? "Gestion de projet IT & IA"
+    : "IT & AI Project Management";
+  const title = name
+    ? name + " — Guilhem Albus"
+    : "Guilhem Albus — " + headline;
+  const description =
+    summary ??
+    (fr
+      ? "Gestion de projet IT & IA · Transformation IA chez PwC France · MS Chef de Projet IA, SKEMA"
+      : "IT & AI Project Management · AI transformation at PwC France · AI Project Management Specialised Master, SKEMA");
+  const images = [
+    {
+      url: origin + "/og-image-v2.png",
+      width: 1200,
+      height: 630,
+      alt: "Guilhem Albus · " + headline,
+    },
+  ];
+  return {
+    metadataBase: new URL(origin),
+    title,
+    description,
+    alternates: {
+      canonical: path[lang],
+      languages: { ...path, "x-default": path.fr },
+    },
+    openGraph: {
+      title,
+      description,
+      url: path[lang],
+      siteName: "Guilhem Albus",
+      type: "website",
+      locale: fr ? "fr_FR" : "en_GB",
+      images,
+    },
+    twitter: { card: "summary_large_image", title, description, images },
+    icons: { icon: "/icon.png", apple: "/apple-icon.png" },
+  };
+}
