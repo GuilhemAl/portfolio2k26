@@ -3,6 +3,21 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import test from "node:test";
 const read = (path) => readFileSync(path, "utf8");
 const pages = ["(fr)", "en"];
+test("the GA favicon serves the common tab and bookmark sizes", () => {
+  const ico = readFileSync("public/favicon.ico");
+  assert.equal(ico.readUInt16LE(2), 1);
+  const frames = Array.from({ length: ico.readUInt16LE(4) }, (_, index) => {
+    const entry = 6 + 16 * index;
+    const size = ico.readUInt32LE(entry + 8);
+    const offset = ico.readUInt32LE(entry + 12);
+    assert.ok(offset + size <= ico.length);
+    assert.equal(ico.readUInt32BE(offset + 16), ico[entry]);
+    assert.equal(ico.readUInt32BE(offset + 20), ico[entry + 1]);
+    return ico[entry];
+  });
+  assert.deepEqual(frames, [16, 32, 48, 64]);
+  assert.ok(read("lib/site.ts").includes("/favicon.ico?v=ga"));
+});
 test("the public CV keeps its printed QR code URL", () => {
   const file = "Guilhem Albus — CV.pdf";
   assert.deepEqual(

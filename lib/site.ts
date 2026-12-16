@@ -64,6 +64,16 @@ export function meta(
       images,
     },
     twitter: { card: "summary_large_image", title, description, images },
-    icons: { icon: "/icon.png", apple: "/apple-icon.png" },
+    icons: {
+      icon: [
+        { url: "/icon.png?v=ga", type: "image/png", sizes: "192x192" },
+        {
+          url: "/favicon.ico?v=ga",
+          type: "image/x-icon",
+          sizes: "16x16 32x32 48x48 64x64",
+        },
+      ],
+      apple: { url: "/apple-icon.png?v=ga", sizes: "180x180" },
+    },
   };
 }
