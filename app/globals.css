@@ -163,6 +163,18 @@ em {
   color: var(--accent);
   margin-left: -3px;
 }
+.brand {
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 4.3vw, 68px);
+  min-height: 44px;
+}
+.brand svg {
+  width: 100%;
+}
+.dark .brand svg {
+  filter: brightness(1.3) drop-shadow(0 1px 3px #0009);
+}
 .mast nav {
   position: absolute;
   left: 25.5%;
@@ -950,6 +962,9 @@ figcaption {
   }
   .mark {
     width: 42px;
+  }
+  .brand {
+    width: 48px;
   }
   .mast.over.solid {
     height: 63px;

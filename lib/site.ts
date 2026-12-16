@@ -5,6 +5,7 @@ export const root = (lang: Lang) => (lang === "en" ? "/en" : "/");
 export const prefix = (lang: Lang) => (lang === "en" ? "/en" : "");
 export const cv = "/Guilhem%20Albus%20%E2%80%94%20CV.pdf";
 export const origin = "https://guilhem-albus.com";
+export const gaIcon = "/icon.png?v=ga";
 export const repo = "https://github.com/GuilhemAl/portfolio2k26";
 export const contacts = [
   ["E-mail", "albusguilhem@gmail.com", "mailto:albusguilhem@gmail.com"],
@@ -66,7 +67,7 @@ export function meta(
     twitter: { card: "summary_large_image", title, description, images },
     icons: {
       icon: [
-        { url: "/icon.png?v=ga", type: "image/png", sizes: "192x192" },
+        { url: gaIcon, type: "image/png", sizes: "192x192" },
         {
           url: "/favicon.ico?v=ga",
           type: "image/x-icon",

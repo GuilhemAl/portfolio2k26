@@ -91,19 +91,8 @@ html.still .home canvas {
     );
     animation: aperture 1.45s var(--focus) both;
   }
-  html:not(.still) .mast .mark ellipse {
-    stroke-dasharray: 125;
-    animation: engrave 1.25s var(--glide) backwards;
-    transform-box: fill-box;
-  }
-  html:not(.still) .mast .mark ellipse:nth-child(even) {
-    animation-delay: 0.14s;
-  }
-  html:not(.still) .mast .mark ellipse:nth-child(3n) {
-    animation-delay: 0.26s;
-  }
-  html:not(.still) .brand:hover ellipse {
-    animation: engrave-again 0.85s var(--glide) backwards;
+  html:not(.still) .brand:is(:hover, :focus-visible) .sheen {
+    animation: polish 780ms var(--focus);
   }
   html:not(.still) .hero .tag svg {
     animation: align 1.3s var(--glide) backwards;
@@ -264,14 +253,16 @@ html.still .home canvas {
     opacity: 0;
   }
 }
-@keyframes engrave {
-  from {
-    stroke-dashoffset: 125;
+@keyframes polish {
+  0% {
+    opacity: 0;
   }
-}
-@keyframes engrave-again {
-  from {
-    stroke-dashoffset: 125;
+  50% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(900px);
   }
 }
 @keyframes foil {
