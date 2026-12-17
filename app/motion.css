@@ -254,8 +254,12 @@ html.still .home canvas {
   }
 }
 @keyframes glimmer {
+  0%,
+  100% {
+    color: var(--accent);
+  }
   50% {
-    stroke: color-mix(in srgb, currentColor 28%, var(--text));
+    color: var(--text);
   }
 }
 @keyframes foil {
