@@ -126,14 +126,27 @@ void main() {
   gl_Position = vec4(position.x / uRes.x * 2.0 - 1.0, 1.0 - position.y / uRes.y * 2.0, 0.0, 1.0);
 }`;
 
+// Each ribbon fades to nothing at its edges, which is all the smoothing it
+// needs. The light also dies away towards the top and the bottom of the
+// chapter: the canvas is cleared to the colour of the page, so fading the light
+// here gives the picture a mask laid over the canvas would, for nothing.
 const fragment = `#version 300 es
 precision highp float;
 in float vSide;
 in vec4 vColour;
 out vec4 outColor;
+uniform float uHeight;
+uniform vec4 uFade;   // from the top: rises from, full at, full until, down to uTail.x at
+uniform vec2 uTail;   // what is left there, and where it reaches nothing
 void main() {
+  float y = 1.0 - gl_FragCoord.y / uHeight;
+  float fade = y < uFade.z
+    ? clamp((y - uFade.x) / (uFade.y - uFade.x), 0.0, 1.0)
+    : y < uFade.w
+      ? mix(1.0, uTail.x, (y - uFade.z) / (uFade.w - uFade.z))
+      : uTail.x * clamp((uTail.y - y) / (uTail.y - uFade.w), 0.0, 1.0);
   float soft = 1.0 - vSide * vSide;
-  outColor = vec4(vColour.rgb * vColour.a * soft * soft, 1.0);
+  outColor = vec4(vColour.rgb * vColour.a * soft * soft * fade, 1.0);
 }`;
 
 function buildStrands(perRibbon: number) {
@@ -181,9 +194,14 @@ export function mountFibres(canvas: HTMLCanvasElement, signal: AbortSignal) {
   const holder = canvas.parentElement;
   const pin = section?.parentElement;
   const list = section?.querySelector(".steps");
-  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  // No multisampling: it cost three quarters of the frame and the ribbons are
+  // already soft-edged.
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl || !section || !holder || !pin || !list) return false;
   const { program, uniforms } = createProgram(gl, vertex, fragment);
+  // Until the first frame the canvas is the colour of the page behind it.
+  gl.clearColor(0.012, 0.012, 0.012, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
 
   const wide = window.matchMedia("(min-width: 801px)");
   const strands = buildStrands(wide.matches ? 120 : 64);
@@ -212,6 +230,7 @@ export function mountFibres(canvas: HTMLCanvasElement, signal: AbortSignal) {
   const samples = sampleBundle();
 
   const steps = [...list.querySelectorAll<HTMLElement>("article")];
+  const told = steps.map(() => ["", ""]);
   const view = { orbit: 0, lift: 0, progress: 0 };
   let pointer: { x: number; y: number; inside: boolean } | null = null;
 
@@ -302,6 +321,15 @@ export function mountFibres(canvas: HTMLCanvasElement, signal: AbortSignal) {
       );
       gl.uniform1f(uniforms.uLift, view.lift);
       gl.uniform1f(uniforms.uGain, wide.matches ? 0.62 : 0.8);
+      gl.uniform1f(uniforms.uHeight, canvas.height);
+      // Wide: full from 14% to the middle, a trace of it left at 62%, gone at 74%.
+      if (pinned) {
+        gl.uniform4f(uniforms.uFade, 0.02, 0.14, 0.5, 0.62);
+        gl.uniform2f(uniforms.uTail, 68 / 255, 0.74);
+      } else {
+        gl.uniform4f(uniforms.uFade, 0, 0.16, 0.8, 1);
+        gl.uniform2f(uniforms.uTail, 0, 2);
+      }
       gl.drawArraysInstanced(
         gl.TRIANGLE_STRIP,
         0,
@@ -322,8 +350,15 @@ export function mountFibres(canvas: HTMLCanvasElement, signal: AbortSignal) {
                   (window.innerHeight * 0.86 - bandBottom - 40),
               ),
             );
-        step.style.setProperty("--fill", fill.toFixed(3));
-        step.style.setProperty("--lit", smooth(fill / 0.3).toFixed(3));
+        // The page is only told when a step actually changes.
+        const filled = fill.toFixed(3);
+        const lit = smooth(fill / 0.3).toFixed(3);
+        if (filled !== told[k][0]) {
+          step.style.setProperty("--fill", (told[k][0] = filled));
+        }
+        if (lit !== told[k][1]) {
+          step.style.setProperty("--lit", (told[k][1] = lit));
+        }
       });
     },
   });

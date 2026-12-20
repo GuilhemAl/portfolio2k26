@@ -103,3 +103,44 @@ test("the light scenes stay optional", () => {
     assert.ok(read("components/Home.tsx").includes("<" + name + " />"), name);
   }
 });
+test("the scenes stay light on a fast display", async (t) => {
+  const css = read("app/light.css");
+  // The fibres carry their own soft edges and fade: no multisampling, no mask over the canvas.
+  assert.match(read("lib/light/fibres.ts"), /antialias: false/);
+  assert.doesNotMatch(css, /filaments canvas \{[^}]*mask-image/);
+  // The glint on a plate is moved, not repainted.
+  assert.doesNotMatch(css, /background-position: var\(--sheen/);
+  for (const name of ["gl", "plates"])
+    assert.match(read("lib/light/" + name + ".ts"), /pace\(now\)/);
+
+  let pace;
+  try {
+    ({ pace } = await import(new URL("../lib/light/gl.ts", import.meta.url)));
+  } catch {
+    return t.skip("this Node cannot load TypeScript");
+  }
+  // Frames drawn per second on displays of several speeds, once the pace has settled.
+  let clock = 0;
+  const drawnAt = (hertz) => {
+    clock += 100_000;
+    let drawn = -1e9;
+    const gaps = [];
+    for (let frame = 0; frame < 400; frame++) {
+      clock += 1000 / hertz;
+      if (clock - drawn >= pace(clock)) {
+        if (frame > 200) gaps.push(clock - drawn);
+        drawn = clock;
+      }
+    }
+    return (1000 * gaps.length) / gaps.reduce((a, b) => a + b, 0);
+  };
+  for (const [hertz, expected] of [
+    [60, 60],
+    [90, 90],
+    [120, 60],
+    [144, 72],
+    [165, 82.5],
+    [240, 80],
+  ])
+    assert.ok(Math.abs(drawnAt(hertz) - expected) < 0.5, hertz + " Hz");
+});

@@ -3,12 +3,28 @@
 // it comes on at load, follows the pointer across the skin, and dims on leaving.
 import { createProgram, fullscreenVertex, loadTexture, runScene } from "./gl";
 
+// The fluted pane: fourteen blades of uneven width, repeated.
+const BLADES = [
+  0.052, 0.088, 0.066, 0.11, 0.048, 0.092, 0.058, 0.104, 0.07, 0.05, 0.096,
+  0.062, 0.108, 0.056,
+];
+const TOTAL = 1.06;
+// The disc of samples a lens out of focus spreads a point over.
+const DISC = Array.from({ length: 14 }, (_, i) => {
+  const angle = i * 2.39996;
+  const reach = Math.sqrt((i + 0.5) / 14);
+  return `vec2(${(Math.cos(angle) * reach).toFixed(7)}, ${(Math.sin(angle) * reach).toFixed(7)})`;
+});
+
+// Every lookup names its own mip level: the glass and the face are then two
+// real branches, and a pixel only pays for the one it belongs to.
 const fragment = `#version 300 es
 precision highp float;
 in vec2 vSt;
 out vec4 outColor;
 uniform sampler2D uTex;
 uniform vec2 uRes;
+uniform float uScale;
 uniform float uImgAspect;
 uniform float uTexWidth;
 uniform vec2 uPos;
@@ -20,11 +36,12 @@ uniform float uScroll;
 uniform float uIntro;
 uniform float uRest;
 uniform float uUnit;
+uniform vec3 uGlint[3];
 
 const int N = 14;
-const float W[N] = float[N](0.052, 0.088, 0.066, 0.110, 0.048, 0.092, 0.058,
-                            0.104, 0.070, 0.050, 0.096, 0.062, 0.108, 0.056);
-const float TOTAL = 1.06;
+const float W[N] = float[N](${BLADES.map((w) => w.toFixed(3)).join(", ")});
+const float TOTAL = ${TOTAL};
+const vec2 DISC[N] = vec2[N](${DISC.join(", ")});
 const vec3 COPPER = vec3(1.0, 0.404, 0.09);
 const vec3 GOLD = vec3(1.0, 0.839, 0.541);
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -66,10 +83,8 @@ vec3 soft(vec2 uv, float radius) {
   float texels = uTexWidth * coverScale().x / (uRes.x * uZoom);
   float lod = log2(max(1.0, radius * texels * 0.55));
   vec3 sum = vec3(0.0);
-  for (int i = 0; i < 14; i++) {
-    float a = float(i) * 2.39996;
-    float d = sqrt((float(i) + 0.5) / 14.0);
-    sum += textureLod(uTex, uv + vec2(cos(a), sin(a)) * d * reach, lod).rgb;
+  for (int i = 0; i < N; i++) {
+    sum += textureLod(uTex, uv + DISC[i] * reach, lod).rgb;
   }
   return sum / 14.0;
 }
@@ -84,7 +99,9 @@ void main() {
 
   float on = 1.0 - uIntro;
   float blur = 17.0 * uIntro * uIntro + 12.0 * uScroll * uScroll;
-  vec3 col = blur > 0.35 ? soft(uv, blur) : texture(uTex, uv).rgb;
+  // Texels under one pixel of the screen, across and down: the level a sharp lookup reads.
+  vec2 grain = coverScale() * vec2(uTexWidth, uTexWidth / uImgAspect) / (uRes * uScale * uZoom);
+  vec3 col;
 
   float edge = uRest;
   float inGlass = step(edge, q.x);
@@ -110,7 +127,10 @@ void main() {
     float dx = w * (c * (slice - 1.0) - 1.3 * c * abs(c) + 0.95 * sin(theta));
     vec2 guv = cover(vec2(q.x + dx, q.y + 0.003 * sin(theta * 2.0 + id)));
     float spreadUv = w * 0.085 * coverScale().x;
-    vec3 seen = blur > 0.35 ? soft(guv, blur * 0.6) : texture(uTex, guv).rgb;
+    // A flute squeezes a wider slice into its width: read it from the matching level.
+    float squeeze = abs(slice) + 2.6 * abs(c);
+    float level = log2(max(1.0, max(grain.x * squeeze, grain.y)));
+    vec3 seen = blur > 0.35 ? soft(guv, blur * 0.6) : textureLod(uTex, guv, level).rgb;
     float ahead = lum(guv + vec2(spreadUv, 0.0), 0.0);
     float behind = lum(guv - vec2(spreadUv, 0.0), 0.0);
     seen += COPPER * abs(ahead - behind) * 0.5;
@@ -139,14 +159,9 @@ void main() {
 
     // Three points where the light catches an edge of the pane.
     for (int j = 0; j < 3; j++) {
-      float fj = float(j);
-      float along = edge + uUnit * (0.07 + 0.19 * fj + 0.05 * sin(t * 0.21 + fj * 2.1));
-      vec3 at = blade(along, edge);
-      float edgeX = along - (at.y + 0.5) * at.z;
-      float gy = focusY + 0.16 * sin(t * 0.83 + fj * 2.4) - 0.08 * fj;
-      float ddx = (q.x - edgeX) * aspect;
-      float ddy = vSt.y - gy;
-      float power = pow(0.5 + 0.5 * cos(t * 1.7 - fj * 2.3 + uMouse.x * 2.0), 2.0) * boost;
+      float ddx = (q.x - uGlint[j].x) * aspect;
+      float ddy = vSt.y - uGlint[j].y;
+      float power = uGlint[j].z;
       float core = exp(-(ddx * ddx + ddy * ddy) / 0.00016);
       float streak = exp(-pow(ddx / 0.0035, 2.0)) * exp(-pow(ddy / 0.2, 2.0));
       float flare = exp(-pow(ddy / 0.0035, 2.0)) * exp(-pow(ddx / 0.07, 2.0));
@@ -154,6 +169,9 @@ void main() {
       col += (GOLD * (core * 1.1 + streak * 0.5 + flare * 0.3) + COPPER * halo * 0.3) * power;
     }
   } else {
+    col = blur > 0.35
+      ? soft(uv, blur)
+      : textureLod(uTex, uv, log2(max(1.0, max(grain.x, grain.y)))).rgb;
     // The light reaches the face from the glass side, a moment after the lamp.
     float arrive = smoothstep(0.0, 1.0, on * 2.1 - 0.42 - (edge - q.x) * 1.15);
     float luma = dot(col, LUMA);
@@ -189,6 +207,21 @@ void main() {
 }`;
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+/** The left edge of the blade that covers `x`, as the shader finds it. */
+function bladeEdge(x: number, left: number, unit: number) {
+  const g = (x - left) / unit;
+  const r = (g - Math.floor(g)) * TOTAL;
+  let acc = 0;
+  for (let i = 0; i < BLADES.length; i++) {
+    const w = BLADES[i];
+    if (r < acc + w || i === BLADES.length - 1) {
+      return x - ((r - acc) * unit) / TOTAL;
+    }
+    acc += w;
+  }
+  return x;
+}
 const easeOut = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
 const easeInOut = (x: number) => {
   const u = clamp(x);
@@ -227,6 +260,7 @@ export async function mountGlass(
   let position = [0.4, 0.5];
   let rest = 0.8;
   let unit = 0.3;
+  const glints = new Float32Array(9);
   const scroll = () =>
     clamp(window.scrollY / Math.max(1, section.clientHeight));
 
@@ -274,12 +308,36 @@ export async function mountGlass(
       lamp.power += (wanted - lamp.power) * (1 - Math.exp(-delta / 420));
 
       const leaving = easeInOut(smoothScroll);
+
+      // Three points where the light catches an edge of the pane. They are the
+      // same for every pixel, so they are placed here, once a frame.
+      const lit = clamp((1 - intro) / 0.5);
+      const warm = lit * lit * (3 - 2 * lit);
+      const surge = Math.exp(-(((1 - intro - 0.46) / 0.2) ** 2));
+      const boost = warm * (1 + 0.9 * surge + 0.7 * leaving);
+      const sweep = 0.5 + 0.5 * Math.sin(time * 1.03 - 1.08 + pointer.x * 0.75);
+      const focus =
+        0.08 +
+        0.85 * clamp(0.24 + 0.55 * sweep + 0.25 * pointer.y + 0.4 * leaving);
+      for (let j = 0; j < 3; j++) {
+        const along =
+          rest +
+          unit * (0.07 + 0.19 * j + 0.05 * Math.sin(time * 0.21 + j * 2.1));
+        glints[j * 3] = bladeEdge(along, rest, unit);
+        glints[j * 3 + 1] =
+          focus + 0.16 * Math.sin(time * 0.83 + j * 2.4) - 0.08 * j;
+        glints[j * 3 + 2] =
+          (0.5 + 0.5 * Math.cos(time * 1.7 - j * 2.3 + pointer.x * 2)) ** 2 *
+          boost;
+      }
+
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.useProgram(program);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.uniform1i(uniforms.uTex, 0);
       gl.uniform2f(uniforms.uRes, width, height);
+      gl.uniform1f(uniforms.uScale, canvas.width / width);
       gl.uniform1f(uniforms.uImgAspect, aspect);
       gl.uniform1f(uniforms.uTexWidth, textureWidth);
       gl.uniform2f(uniforms.uPos, position[0], position[1]);
@@ -291,6 +349,7 @@ export async function mountGlass(
       gl.uniform1f(uniforms.uIntro, intro);
       gl.uniform1f(uniforms.uRest, rest);
       gl.uniform1f(uniforms.uUnit, unit);
+      gl.uniform3fv(uniforms.uGlint, glints);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   });

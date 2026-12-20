@@ -91,6 +91,35 @@ export function loadTexture(
   );
 }
 
+// A fast display asks for more frames than moving light needs: at 120 Hz and
+// above the scenes draw one frame in two or three, evenly, and nobody can tell.
+const gaps: number[] = [];
+let beat = 0;
+let hold = 0;
+
+/**
+ * Call on every animation frame with its timestamp. Returns how long a scene
+ * should let pass between two drawn frames: nothing on an ordinary display.
+ */
+export function pace(now: number) {
+  // Several scenes may share a frame: it counts once.
+  if (now === beat) return hold;
+  const gap = now - beat;
+  beat = now;
+  if (gap > 2 && gap < 40) {
+    gaps.push(gap);
+    if (gaps.length === 24) {
+      // A dropped frame makes a gap longer, never shorter: read the short ones.
+      gaps.sort((a, b) => a - b);
+      const period = gaps[5];
+      const stride = Math.max(1, Math.round(1000 / period / 75));
+      hold = stride > 1 ? period * (stride - 0.5) : 0;
+      gaps.length = 0;
+    }
+  }
+  return hold;
+}
+
 /**
  * Keeps a canvas sized to its box and runs `draw` only while it is on screen.
  * Paused, the scene holds its frame and redraws once each time it is woken,
@@ -115,6 +144,7 @@ export function runScene(
   let gone = false;
   let frame = 0;
   let last = 0;
+  let drawn = -1e9;
   let elapsed = 0;
   let width = 0;
   let height = 0;
@@ -137,6 +167,11 @@ export function runScene(
   function tick(now: number) {
     frame = 0;
     if (gone) return;
+    if (now - drawn < pace(now)) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    drawn = now;
     // A slow frame does not make the light jump: time slows down with it.
     const delta = Math.min(last ? now - last : 16, 50);
     last = now;

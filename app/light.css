@@ -50,6 +50,8 @@ html.scenes .profile .thread {
   pointer-events: none;
   overflow: visible;
   z-index: 0;
+  /* It redraws at every step of the scroll: alone on its layer, the text around it does not. */
+  will-change: transform;
 }
 .profile .thread path {
   fill: none;
@@ -78,6 +80,7 @@ html.scenes .profile .thread {
 html.scenes .profile figure img {
   filter: grayscale(calc(1 - var(--seen, 1)))
     contrast(calc(0.9 + 0.1 * var(--seen, 1)));
+  will-change: filter;
 }
 html.scenes .profile figure:before {
   content: "";
@@ -114,14 +117,6 @@ html.scenes .journey .filaments canvas {
   width: 100%;
   height: 100%;
   display: block;
-  mask-image: linear-gradient(
-    180deg,
-    transparent 2%,
-    #000 14%,
-    #000 50%,
-    #0004 62%,
-    transparent 74%
-  );
 }
 html.scenes .journey > .journeyTop,
 html.scenes .journey > .steps,
@@ -195,15 +190,6 @@ html.scenes .journey .steps article h3:after {
     z-index: 2;
     background: #030303;
     box-shadow: 0 26px 26px -8px #030303;
-  }
-  html.scenes .journey .filaments canvas {
-    mask-image: linear-gradient(
-      180deg,
-      transparent 0,
-      #000 16%,
-      #000 80%,
-      transparent 100%
-    );
   }
   html.scenes .journey .steps article {
     opacity: calc(0.3 + 0.7 * var(--lit, 0));
@@ -279,6 +265,7 @@ html.scenes .pieces:after {
   transform-origin: top;
   scale: 1 var(--done, 0.33);
   box-shadow: 0 0 10px #ff743c99;
+  will-change: scale;
 }
 html.scenes .work .cover {
   overflow: visible;
@@ -319,6 +306,7 @@ html.scenes .plate:before {
     #54200a
   );
   opacity: calc(0.35 + 0.65 * (1 - var(--dim, 0)));
+  will-change: opacity;
 }
 html.scenes .plate:after {
   content: "";
@@ -328,11 +316,14 @@ html.scenes .plate:after {
   background: #070605;
   opacity: var(--dim, 0);
   pointer-events: none;
+  will-change: opacity;
 }
+/* The glint is three plates wide and slides across: moved, never repainted. */
 html.scenes .plate .sheen {
   display: block;
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 300%;
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
@@ -343,8 +334,8 @@ html.scenes .plate .sheen {
     #fff7e91a 48.5%,
     transparent 60%
   );
-  background-size: 300% 100%;
-  background-position: var(--sheen, 50%) 0;
+  transform: translate3d(var(--sheen, -33.333%), 0, 0);
+  will-change: transform;
   mix-blend-mode: screen;
 }
 html.scenes .plate b {
