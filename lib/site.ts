@@ -10,6 +10,7 @@ export const repo = "https://github.com/GuilhemAl/portfolio2k26";
 export const contacts = [
   ["E-mail", "albusguilhem@gmail.com", "mailto:albusguilhem@gmail.com"],
   ["Tel.", "06 95 63 65 30", "tel:+33695636530"],
+  ["WhatsApp", "06 95 63 65 30", "https://wa.me/33695636530"],
   ["LinkedIn", "Guilhem Albus", "https://www.linkedin.com/in/guilhem-albus/"],
   ["GitHub", "GuilhemAl", "https://github.com/GuilhemAl"],
 ] as const;
