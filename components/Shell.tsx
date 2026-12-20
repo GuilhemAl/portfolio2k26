@@ -4,11 +4,16 @@ import { Contact } from "./Contact";
 import type { Lang } from "@/lib/site";
 import "../app/globals.css";
 import "../app/motion.css";
+import "../app/light.css";
 
 // Apply the visitor's choice before the first paint, even on a slow connection.
-const motionPreference = `try {
-  document.documentElement.classList.add(sessionStorage.getItem('reduced-motion') === '1' ? 'still' : 'intro');
-} catch { document.documentElement.classList.add('intro'); }`;
+// The light scenes are announced here too, so the page is laid out for them at once.
+const motionPreference = `(function (root) {
+  var paused = false;
+  try { paused = sessionStorage.getItem('reduced-motion') === '1'; } catch {}
+  root.classList.add(paused ? 'still' : 'intro');
+  if (!paused && window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('scenes');
+})(document.documentElement);`;
 
 export function Shell({
   lang,

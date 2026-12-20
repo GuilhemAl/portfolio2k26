@@ -1,6 +1,6 @@
 # Guilhem Albus · Réfraction
 
-Le portfolio bilingue utilise Next.js App Router. Les pages françaises commencent à [guilhem-albus.com](https://guilhem-albus.com) et leurs équivalents anglais à [/en](https://guilhem-albus.com/en).
+Le portfolio bilingue utilise Next.js App Router. Les pages françaises commencent à [portfolio.guilhem-albus.com](https://portfolio.guilhem-albus.com) et leurs équivalents anglais à [/en](https://portfolio.guilhem-albus.com/en). L’adresse [guilhem-albus.com](https://guilhem-albus.com) est celle du site de mon activité, qui redirige les anciennes adresses du portfolio.
 
 ## Développement
 
@@ -23,10 +23,10 @@ npm start
 ## Contenus
 
 - Les deux versions partagent les mêmes composants. Les textes de l’accueil sont dans `components/Home.tsx` et les pages du parcours dans `components/BackgroundDetails.tsx`.
-- Les trois projets sont définis dans `lib/projects.ts`. Les coordonnées et les métadonnées sont dans `lib/site.ts`.
-- Le [CV](https://guilhem-albus.com/Guilhem%20Albus%20%E2%80%94%20CV.pdf) garde son nom et son adresse pour les QR codes imprimés.
+- Les trois projets sont définis dans `lib/projects.ts`. L’accueil en présente deux, suivis de l’entrée sur mon activité indépendante (`venture`, dans le même fichier). Les coordonnées et les métadonnées sont dans `lib/site.ts`.
+- Le [CV](https://portfolio.guilhem-albus.com/Guilhem%20Albus%20%E2%80%94%20CV.pdf) garde son nom. Les QR codes imprimés pointent vers l’ancienne adresse à la racine, qui doit continuer à rediriger ici.
 - Les images sont servies en WebP et les polices sont locales. Le portrait de couverture est une interprétation photographique du portrait actuel de Guilhem créée avec l’aide de l’IA. La couverture du mémoire est une illustration.
-- Les effets de lumière utilisent des courbes et des surfaces projetées sur deux canvas. Ils s’arrêtent hors champ, si la page est masquée ou si le navigateur demande une réduction du mouvement.
+- Les scènes de lumière sont dans `lib/light` : le portrait éclairé et le faisceau de fibres sont dessinés en WebGL2 sans librairie, les couvertures des projets sont des plaques en CSS 3D. La classe `scenes`, posée sur `<html>` avant le premier affichage, décide de tout : sans elle (réduction du mouvement demandée, animations suspendues à l’arrivée, WebGL2 absent), la page garde sa composition fixe. Les scènes s’arrêtent hors champ et quand la page est masquée.
 
 ## Vérification manuelle
 

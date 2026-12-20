@@ -74,5 +74,21 @@ export const projects = [
     },
   },
 ] as const;
+/** The home page shows the first two projects, then the independent practice. */
+export const selected = [projects[0], projects[1]] as const;
+export const venture = {
+  image: "entreprise",
+  href: "https://guilhem-albus.com",
+  fr: {
+    name: ["Des sites", "qui travaillent"],
+    category: "Activité indépendante · Janvier 2027",
+    lead: "En parallèle de mon parcours, je lance mon activité : je conçois des sites et des outils web pour les indépendants et les petites entreprises.",
+  },
+  en: {
+    name: ["Websites", "that work"],
+    category: "Independent practice · January 2027",
+    lead: "Alongside my career, I am starting my own practice: I design websites and web tools for freelancers and small businesses.",
+  },
+} as const;
 export const projectHref = (lang: Lang, slug: string) =>
   (lang === "fr" ? "/projets/" : "/en/projects/") + slug;

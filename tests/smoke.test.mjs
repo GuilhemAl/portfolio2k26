@@ -31,9 +31,9 @@ test("the public CV keeps its printed QR code URL", () => {
   for (const name of ["Navigation", "Contact"])
     assert.match(read("components/" + name + ".tsx"), /href=\{cv\}/);
 });
-test("social previews use the custom domain", () => {
+test("social previews use the portfolio's own address", () => {
   const site = read("lib/site.ts");
-  assert.match(site, /https:\/\/guilhem-albus\.com/);
+  assert.match(site, /origin = "https:\/\/portfolio\.guilhem-albus\.com"/);
   assert.doesNotMatch(site, /VERCEL_URL/);
   for (const token of [
     "og-image-v2.png",
@@ -65,7 +65,15 @@ test("both languages include the existing routes and project details", () => {
   assert.doesNotMatch(projects, /github\.com/);
 });
 test("the new assets are present and the legacy job search is gone", () => {
-  for (const name of ["refraction", "guilhem", "prisme", "fibres", "memoire"])
+  for (const name of [
+    "refraction",
+    "guilhem",
+    "portrait-veste",
+    "prisme",
+    "fibres",
+    "memoire",
+    "entreprise",
+  ])
     assert.ok(statSync("public/images/" + name + ".webp").size > 1000);
   const source = ["Home", "BackgroundDetails", "Contact"]
     .map((n) => read("components/" + n + ".tsx"))
@@ -76,4 +84,22 @@ test("the new assets are present and the legacy job search is gone", () => {
     source,
     /Je recherche une alternance|Je vise une alternance|cycle en V|CV Guilhem ALBUS - Chef de Projet IT|photo\.jpeg/i,
   );
+});
+test("the home page lists two projects and the independent practice", () => {
+  const projects = read("lib/projects.ts");
+  assert.match(projects, /selected = \[projects\[0\], projects\[1\]\]/);
+  assert.match(projects, /venture = \{\s+image: "entreprise"/);
+  const list = read("components/SelectedProjects.tsx");
+  for (const token of ["selected.map", "venture[lang]", "mountPlates"])
+    assert.ok(list.includes(token), token);
+});
+test("the light scenes stay optional", () => {
+  const shell = read("components/Shell.tsx");
+  assert.match(shell, /prefers-reduced-motion: reduce/);
+  assert.match(shell, /WebGL2RenderingContext/);
+  assert.match(read("app/light.css"), /html:not\(\.scenes\) \.home canvas/);
+  for (const name of ["HeroLight", "FibreBundle", "ProfileThread"]) {
+    assert.match(read("components/" + name + ".tsx"), /scenesAllowed\(\)/);
+    assert.ok(read("components/Home.tsx").includes("<" + name + " />"), name);
+  }
 });

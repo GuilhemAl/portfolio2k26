@@ -4,7 +4,7 @@ export type Lang = "fr" | "en";
 export const root = (lang: Lang) => (lang === "en" ? "/en" : "/");
 export const prefix = (lang: Lang) => (lang === "en" ? "/en" : "");
 export const cv = "/Guilhem%20Albus%20%E2%80%94%20CV.pdf";
-export const origin = "https://guilhem-albus.com";
+export const origin = "https://portfolio.guilhem-albus.com";
 export const gaIcon = "/icon.png?v=ga";
 export const repo = "https://github.com/GuilhemAl/portfolio2k26";
 export const contacts = [

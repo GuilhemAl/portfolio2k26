@@ -1,0 +1,446 @@
+/*
+ * The light scenes. `html.scenes` is set before the first paint when motion is
+ * allowed and the browser can draw them, so the page is laid out once. Without
+ * it, every chapter keeps its still composition.
+ */
+html:not(.scenes) .home canvas,
+.profile .thread,
+.cover .beam,
+.plate .sheen,
+.plate b {
+  display: none;
+}
+
+/* Chapter 1. The lamp comes on behind the glass, then follows the pointer. */
+.portrait canvas.glass {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+html.scenes.intro:not(:has(:target)) .portrait:before {
+  display: none;
+}
+/* The photograph waits in the dark for the scene, and returns by itself if the scene never comes. */
+html.scenes.intro:not(:has(:target)) .portrait:not([data-lost]) img {
+  animation: wait-for-light 5s step-end both;
+}
+@keyframes wait-for-light {
+  from {
+    opacity: 0;
+  }
+}
+/* Paused, the scenes hold their last frame instead of disappearing. */
+html.scenes.still .home canvas {
+  display: block !important;
+}
+.home [data-lost] canvas {
+  display: none !important;
+}
+
+/* Chapter 2. One thread of light crosses the paper and leads to the journey. */
+html.scenes .profile .thread {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 0;
+}
+.profile .thread path {
+  fill: none;
+  stroke: var(--copper);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+.profile .thread .aura {
+  stroke-width: 7;
+  opacity: 0.12;
+}
+.profile .thread circle {
+  fill: #ff6a1f;
+  filter: drop-shadow(0 0 6px #ff7a2f) drop-shadow(0 0 14px #ff9a4f);
+}
+.profile > figure,
+.profile > article,
+.profile > .progress {
+  z-index: 1;
+}
+.profile > figure,
+.profile > article {
+  position: relative;
+}
+/* The portrait takes its colour as the thread passes beside it. */
+html.scenes .profile figure img {
+  filter: grayscale(calc(1 - var(--seen, 1)))
+    contrast(calc(0.9 + 0.1 * var(--seen, 1)));
+}
+html.scenes .profile figure:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  aspect-ratio: 4 / 5;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent calc(var(--seen, 1) * 150% - 46%),
+    #ffd9a84d calc(var(--seen, 1) * 150% - 30%),
+    #ff7a2f2e calc(var(--seen, 1) * 150% - 27%),
+    transparent calc(var(--seen, 1) * 150% - 12%)
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* Chapter 3. The journey is pinned; the bundle fills the chapter behind the text. */
+html.scenes .journey .filaments:not([data-lost]) img {
+  opacity: 0 !important;
+}
+html.scenes .journey .filaments {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  mask-image: none;
+  z-index: 0;
+}
+html.scenes .journey .filaments canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 2%,
+    #000 14%,
+    #000 50%,
+    #0004 62%,
+    transparent 74%
+  );
+}
+html.scenes .journey > .journeyTop,
+html.scenes .journey > .steps,
+html.scenes .journey > .further {
+  position: relative;
+  z-index: 1;
+}
+html.scenes .journey .steps article {
+  opacity: calc(0.24 + 0.76 * var(--lit, 0));
+}
+html.scenes .journey .steps h3:before {
+  background: color-mix(in srgb, #ffb184 calc(var(--lit, 0) * 100%), #6d6259);
+  box-shadow:
+    0 0 24px rgb(255 93 20 / calc(var(--lit, 0) * 0.9)),
+    0 0 5px rgb(255 93 20 / var(--lit, 0));
+}
+html.scenes .journey .steps .when {
+  color: color-mix(in srgb, #ff945e calc(var(--lit, 0) * 100%), var(--sub));
+}
+html.scenes .journey .steps article h3:after {
+  content: "";
+  display: block;
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, #ff743c, #ffce90 96%, #fff3df);
+  transform-origin: left;
+  animation: none;
+  opacity: 1;
+  scale: var(--fill, 0) 1;
+}
+@media (min-width: 801px) {
+  html.scenes .journeyPin {
+    height: 340svh;
+  }
+  html.scenes .journeyPin .journey {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    justify-content: space-between;
+    overflow: clip;
+  }
+  html.scenes .journey > .steps {
+    margin-top: auto;
+  }
+}
+/* A short window cannot hold the pinned chapter: it scrolls normally and the bundle opens as it arrives. */
+@media (min-width: 801px) and (max-height: 699px) {
+  html.scenes .journeyPin {
+    height: auto;
+  }
+  html.scenes .journeyPin .journey {
+    position: relative;
+    height: auto;
+    min-height: var(--stage);
+  }
+}
+@media (max-width: 800px) {
+  /* The band of light stays under the header while the three steps pass below it. */
+  html.scenes .journey .filaments {
+    position: sticky;
+    top: 58px;
+    height: 36svh;
+    width: auto;
+    left: auto;
+    transform: none;
+    margin: 6px calc(-1 * var(--gutter)) 26px;
+    z-index: 2;
+    background: #030303;
+    box-shadow: 0 26px 26px -8px #030303;
+  }
+  html.scenes .journey .filaments canvas {
+    mask-image: linear-gradient(
+      180deg,
+      transparent 0,
+      #000 16%,
+      #000 80%,
+      transparent 100%
+    );
+  }
+  html.scenes .journey .steps article {
+    opacity: calc(0.3 + 0.7 * var(--lit, 0));
+  }
+  html.scenes .journey .steps article h3:after {
+    display: none;
+  }
+}
+
+/* Chapter 4. The question each project asks opens under the selected title. */
+.pieces {
+  position: relative;
+}
+.pieces .brief {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 520ms var(--glide);
+}
+.pieces .selected .brief {
+  grid-template-rows: 1fr;
+}
+.pieces .brief p {
+  overflow: hidden;
+  min-height: 0;
+  max-width: 31em;
+  font-size: clamp(14.5px, 1.08vw, 18px);
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+  color: #c9c4bd;
+  opacity: 0;
+  transition: opacity 360ms;
+}
+.pieces .brief p:before {
+  content: "";
+  display: block;
+  height: 14px;
+}
+.pieces .selected .brief p {
+  opacity: 1;
+  transition-delay: 140ms;
+}
+/* Still composition: the covers lie on one another and the chosen one shows. */
+.plates,
+.plate {
+  position: absolute;
+  inset: 0;
+}
+.plate {
+  opacity: 0;
+}
+.plate.front {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still, .scenes) .plate {
+    transition: opacity 460ms var(--focus);
+  }
+}
+
+/* With the scenes, each cover is a plate of glass standing in space. */
+html.scenes .pieces:before,
+html.scenes .pieces:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) * -0.46);
+  width: 1px;
+  background: #ffffff14;
+}
+html.scenes .pieces:after {
+  background: linear-gradient(180deg, #ff743c, #ffce90);
+  transform-origin: top;
+  scale: 1 var(--done, 0.33);
+  box-shadow: 0 0 10px #ff743c99;
+}
+html.scenes .work .cover {
+  overflow: visible;
+  background: none;
+  animation: none;
+  clip-path: none;
+  perspective: 1500px;
+  perspective-origin: 38% 46%;
+  justify-self: start;
+  width: 80%;
+}
+html.scenes .plates {
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+html.scenes .plate {
+  overflow: hidden;
+  background: #141211;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+  box-shadow:
+    0 0 0 1px #ffffff17,
+    0 50px 90px -40px #000,
+    0 22px 44px -24px #000c;
+}
+/* The lit edge: the thickness of the glass catching the beam. */
+html.scenes .plate:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    #ffe2bd 0,
+    #ff8a45 34%,
+    #c2470f 70%,
+    #54200a
+  );
+  opacity: calc(0.35 + 0.65 * (1 - var(--dim, 0)));
+}
+html.scenes .plate:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #070605;
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+html.scenes .plate .sheen {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    108deg,
+    transparent 36%,
+    #fff5d612 44%,
+    #ffc77d47 47%,
+    #fff7e91a 48.5%,
+    transparent 60%
+  );
+  background-size: 300% 100%;
+  background-position: var(--sheen, 50%) 0;
+  mix-blend-mode: screen;
+}
+html.scenes .plate b {
+  display: block;
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  z-index: 2;
+  font:
+    450 11px/1 Mono,
+    monospace;
+  letter-spacing: 0.08em;
+  color: #fff;
+  opacity: 0.72;
+  mix-blend-mode: difference;
+}
+/* The beam that links the plates: it crosses the stage and moves with the selection. */
+html.scenes .cover .beam {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: -30%;
+  top: 0;
+  height: 1px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #ff743c,
+    #ffce90 46%,
+    #ff743c 74%,
+    transparent
+  );
+  box-shadow:
+    0 0 14px 1px #ff743c80,
+    0 0 46px 6px #ff5d1433;
+  opacity: 0.85;
+}
+html.scenes .cover:not(.beside) .beam {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ff743c 22%,
+    #ffce90 52%,
+    #ff743c 76%,
+    transparent
+  );
+}
+html.scenes.still .cover .beam {
+  box-shadow: none;
+}
+/* The chapter holds still while the plates turn, unless the window is too short for it. */
+@media (min-width: 801px) and (min-height: 640px) {
+  html.scenes .workPin:not(.loose) {
+    height: 290svh;
+  }
+  html.scenes .workPin:not(.loose) .work {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    padding-top: calc(var(--head) + 1svh);
+    padding-bottom: 76px;
+  }
+  html.scenes .workPin:not(.loose) .work .cover {
+    width: min(80%, (100svh - 250px) * 0.8);
+  }
+  /* Pinned, the chapter has to hold in one screen: its spacing follows the window's height. */
+  html.scenes .workPin:not(.loose) .work .tag {
+    margin: 0 0 clamp(14px, 2.4svh, 35px);
+  }
+  html.scenes .workPin:not(.loose) .pieces a {
+    padding-block: clamp(13px, 2.3svh, 34px);
+  }
+  html.scenes .workPin:not(.loose) .pieces h3 {
+    font-size: clamp(28px, min(3.3vw, 6.2svh), 64px);
+  }
+  html.scenes .workPin:not(.loose) .pieces a:first-child h3 {
+    font-size: clamp(36px, min(4.7vw, 8.4svh), 80px);
+  }
+  html.scenes .workPin:not(.loose) .pieces .brief p {
+    font-size: clamp(14px, min(1.08vw, 2svh), 18px);
+  }
+}
+@media (max-width: 800px) {
+  html.scenes .work .cover {
+    width: min(66%, 290px);
+    margin: 40px auto 48px 12%;
+    perspective: 900px;
+  }
+  html.scenes .pieces:before,
+  html.scenes .pieces:after {
+    left: -11px;
+  }
+  html.scenes .plate b {
+    left: 12px;
+    bottom: 10px;
+  }
+}

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { prefix, type Lang } from "@/lib/site";
 import { Action, Arrow, Star, Globe } from "./Marks";
-import { Fibres } from "./Fibres";
-import { OpticalGlass } from "./OpticalGlass";
+import { FibreBundle } from "./FibreBundle";
+import { HeroLight } from "./HeroLight";
+import { ProfileThread } from "./ProfileThread";
 import { SelectedProjects } from "./SelectedProjects";
 
 const chapters = ["accueil", "profil", "parcours", "projets", "contact"];
@@ -101,7 +102,7 @@ export function Home({ lang }: { lang: Lang }) {
             unoptimized
             preload
           />
-          <OpticalGlass />
+          <HeroLight />
         </div>
         <div className="identity">
           <Role lang={lang} />
@@ -131,11 +132,12 @@ export function Home({ lang }: { lang: Lang }) {
         <ChapterNav index={1} lang={lang} />
       </section>
       <section id="profil" className="profile chapter light" data-chapter="">
+        <ProfileThread />
         <figure>
           <Image
-            src="/images/guilhem.webp"
-            width={1086}
-            height={1448}
+            src="/images/portrait-veste.webp"
+            width={960}
+            height={1200}
             alt="Guilhem Albus"
             unoptimized
           />
@@ -182,58 +184,63 @@ export function Home({ lang }: { lang: Lang }) {
         </article>
         <ChapterNav lang={lang} index={2} />
       </section>
-      <section id="parcours" className="journey chapter dark" data-chapter="">
-        <div className="journeyTop">
-          <h2>
-            {fr ? (
-              <>
-                Du code <em>à l’usage.</em>
-              </>
-            ) : (
-              <>
-                From code <em>to practice.</em>
-              </>
-            )}
-          </h2>
-          <span>
-            2023 <Arrow /> {fr ? "Aujourd’hui" : "Today"}
-          </span>
-        </div>
-        <div className="filaments">
-          <Image fill unoptimized alt="" src="/images/fibres.webp" />
-          <Fibres />
-        </div>
-        <div className="steps">
-          {jobs.map(([date, title, employer, role, copy]) => (
-            <article key={date}>
-              <div className="when">{date}</div>
-              <h3>{title}</h3>
-              <div className="org">{employer}</div>
-              <div className="job">{role}</div>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-        <nav
-          className="further"
-          aria-label={fr ? "Parcours en détail" : "Experience in detail"}
-        >
-          {[
-            ["experience", fr ? "Expérience" : "Work experience"],
-            ["academics", fr ? "Formation" : "Education"],
-            ["skills", fr ? "Compétences" : "Skills"],
-          ].map(([id, t]) => (
-            <a key={id} className="more" href={path + "/" + id}>
-              {t} <Arrow angle={-45} size={16} />
-            </a>
-          ))}
-        </nav>
-        <ChapterNav index={3} lang={lang} />
-      </section>
-      <section id="projets" className="work chapter dark" data-chapter="">
-        <SelectedProjects lang={lang} />
-        <ChapterNav index={4} lang={lang} />
-      </section>
+      {/* The wrappers give the two pinned chapters room to be scrolled through. */}
+      <div className="journeyPin">
+        <section id="parcours" className="journey chapter dark" data-chapter="">
+          <div className="journeyTop">
+            <h2>
+              {fr ? (
+                <>
+                  Du code <em>à l’usage.</em>
+                </>
+              ) : (
+                <>
+                  From code <em>to practice.</em>
+                </>
+              )}
+            </h2>
+            <span>
+              2023 <Arrow /> {fr ? "Aujourd’hui" : "Today"}
+            </span>
+          </div>
+          <div className="filaments">
+            <Image fill unoptimized alt="" src="/images/fibres.webp" />
+            <FibreBundle />
+          </div>
+          <div className="steps">
+            {jobs.map(([date, title, employer, role, copy]) => (
+              <article key={date}>
+                <div className="when">{date}</div>
+                <h3>{title}</h3>
+                <div className="org">{employer}</div>
+                <div className="job">{role}</div>
+                <p>{copy}</p>
+              </article>
+            ))}
+          </div>
+          <nav
+            className="further"
+            aria-label={fr ? "Parcours en détail" : "Experience in detail"}
+          >
+            {[
+              ["experience", fr ? "Expérience" : "Work experience"],
+              ["academics", fr ? "Formation" : "Education"],
+              ["skills", fr ? "Compétences" : "Skills"],
+            ].map(([id, t]) => (
+              <a key={id} className="more" href={path + "/" + id}>
+                {t} <Arrow angle={-45} size={16} />
+              </a>
+            ))}
+          </nav>
+          <ChapterNav index={3} lang={lang} />
+        </section>
+      </div>
+      <div className="workPin">
+        <section id="projets" className="work chapter dark" data-chapter="">
+          <SelectedProjects lang={lang} />
+          <ChapterNav index={4} lang={lang} />
+        </section>
+      </div>
     </main>
   );
 }
