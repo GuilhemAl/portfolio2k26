@@ -10,10 +10,17 @@ export const repo = "https://github.com/GuilhemAl/portfolio2k26";
 export const contacts = [
   ["E-mail", "albusguilhem@gmail.com", "mailto:albusguilhem@gmail.com"],
   ["Tel.", "06 95 63 65 30", "tel:+33695636530"],
-  ["WhatsApp", "06 95 63 65 30", "https://wa.me/33695636530"],
   ["LinkedIn", "Guilhem Albus", "https://www.linkedin.com/in/guilhem-albus/"],
   ["GitHub", "GuilhemAl", "https://github.com/GuilhemAl"],
 ] as const;
+// The floating button opens a WhatsApp chat with this number, the message already written.
+export const whatsapp = {
+  number: "33695636530",
+  message: {
+    fr: "Bonjour Guilhem, je viens de votre portfolio et j'aimerais échanger avec vous.",
+    en: "Hello Guilhem, I found your portfolio and would like to talk with you.",
+  },
+};
 export const sections = {
   about: ["Profil", "Profile"],
   experience: ["Expérience", "Experience"],

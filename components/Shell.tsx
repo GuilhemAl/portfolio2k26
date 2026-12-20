@@ -1,6 +1,7 @@
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Navigation } from "./Navigation";
 import { Contact } from "./Contact";
+import { WhatsAppButton } from "./WhatsAppButton";
 import type { Lang } from "@/lib/site";
 import "../app/globals.css";
 import "../app/motion.css";
@@ -29,6 +30,7 @@ export function Shell({
         <Navigation lang={lang} />
         {children}
         <Contact lang={lang} />
+        <WhatsAppButton lang={lang} />
         {process.env.VERCEL === "1" && <SpeedInsights />}
       </body>
     </html>

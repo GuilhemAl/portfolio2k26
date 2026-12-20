@@ -165,3 +165,16 @@ test("search engines and AI assistants can read and identify the portfolio", () 
   // Each section has its own search snippet instead of the home description.
   assert.match(read("components/More.tsx"), /sectionIntro\(/);
 });
+test("WhatsApp is one floating button, not a second phone line", () => {
+  const site = read("lib/site.ts");
+  assert.ok(!site.includes('["WhatsApp"'));
+  assert.ok(site.includes('number: "33695636530"'));
+  assert.ok(
+    read("components/Shell.tsx").includes("<WhatsAppButton lang={lang} />"),
+  );
+  const button = read("components/WhatsAppButton.tsx");
+  assert.ok(button.includes("https://wa.me/${whatsapp.number}?text=${text}"));
+  assert.ok(button.includes('querySelectorAll(".endNav")'));
+  assert.ok(button.includes('querySelectorAll(".progress")'));
+  assert.ok(!/\.wa[^{]*\{[^}]*backdrop-filter/.test(read("app/globals.css")));
+});

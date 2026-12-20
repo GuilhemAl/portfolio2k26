@@ -1299,3 +1299,79 @@ figcaption {
 html.still {
   scroll-behavior: auto;
 }
+
+/* WhatsApp: the same button as on the business site. A solid fill and no blur
+   behind it, since a blur under a fixed button is redrawn at every frame. */
+.wa {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 22px 0 16px;
+  border: 1px solid #ffffff42;
+  border-radius: 100px;
+  background: #100e0d;
+  color: #f8f6f1;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: 0 14px 36px #00000073;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    transform 0.3s,
+    border-color 0.2s;
+}
+.wa svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: #25d366;
+}
+.wa:hover {
+  border-color: #25d366;
+}
+.wa:focus-visible {
+  outline: 2px solid #ff763a;
+  outline-offset: 3px;
+}
+.wa[data-lifted] {
+  transform: translateY(-72px);
+}
+.wa[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .wa {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .wa svg {
+    width: 28px;
+    height: 28px;
+  }
+  .wa span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media print {
+  .wa {
+    display: none;
+  }
+}
