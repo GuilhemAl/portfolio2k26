@@ -249,6 +249,10 @@ const skills: Item[] = [
 
 const entries = { experience, academics, skills };
 
+// The visible introduction of a page, reused as its search snippet.
+export const sectionIntro = (section: Section, lang: Language) =>
+  details[section].intro[lang];
+
 export function BackgroundDetails({
   section,
   lang,

@@ -144,3 +144,24 @@ test("the scenes stay light on a fast display", async (t) => {
   ])
     assert.ok(Math.abs(drawnAt(hertz) - expected) < 0.5, hertz + " Hz");
 });
+test("search engines and AI assistants can read and identify the portfolio", () => {
+  const robots = read("app/robots.ts");
+  assert.match(robots, /userAgent: "\*", allow: "\/"/);
+  assert.match(robots, /sitemap: origin \+ "\/sitemap\.xml"/);
+  assert.doesNotMatch(robots, /disallow/i);
+  const data = read("lib/structured-data.tsx");
+  // The business site (guilhem-albus.com) points its founder at this exact id.
+  assert.match(data, /personId = origin \+ "\/#person"/);
+  for (const token of ['"Person"', '"ProfilePage"', '"WebSite"', "sameAs:"])
+    assert.ok(data.includes(token), token);
+  for (const lang of pages)
+    assert.match(
+      read("app/" + lang + "/page.tsx"),
+      /<JsonLd data=\{profileGraph\(/,
+    );
+  const llms = read("public/llms.txt");
+  assert.ok(llms.startsWith("# Guilhem Albus\n"));
+  assert.ok(llms.includes("https://guilhem-albus.com/"));
+  // Each section has its own search snippet instead of the home description.
+  assert.match(read("components/More.tsx"), /sectionIntro\(/);
+});

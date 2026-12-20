@@ -1,0 +1,46 @@
+# Guilhem Albus
+
+> Gestion de projet IT et IA. En alternance chez PwC France, Guilhem Albus aide les équipes à utiliser l'IA générative dans leur travail. Il suit le Mastère Spécialisé® Chef de Projet Intelligence Artificielle de SKEMA Business School. Basé en Île-de-France. Portfolio en français et en anglais.
+
+## Expérience
+
+- Depuis novembre 2026, PwC France, alternance en transformation IA : formations en ligne au format SCORM, tutoriels vidéo montés et sous-titrés, ateliers pratiques sur l'IA générative animés avec l'appui de son tuteur.
+- 2024–2026, Groupe Charles André, chef de projet, Scrum Master et Business Analyst sur une plateforme de suivi logistique : 14 spécifications technico-fonctionnelles (API et intégrations), critères d'acceptation dans Azure DevOps, recette fonctionnelle, animation des rituels Scrum.
+- 2023–2024, Groupe Charles André, développeur back-end en alternance : export XML automatisé en Java avec Quarkus, mis en production.
+
+## Formation
+
+- Depuis 2026, en cours : Mastère Spécialisé® Chef de Projet Intelligence Artificielle, SKEMA Business School, campus Grand Paris (en alternance chez PwC France).
+- 2024–2026, diplômé : Master Management des Systèmes d'Information, IAE Montpellier, parcours Consulting et Management des Systèmes d'Information (CMSI). Mémoire : « De la prescription à l'usage ».
+- 2021–2024, diplômé : Bachelor Développeur Web, My Digital School, spécialisation back-end.
+- 2020–2021 : première année d'IUT Informatique.
+
+## Compétences
+
+- Accompagner l'adoption de l'IA : formations en ligne (HTML, SCORM), tutoriels, ateliers.
+- Préciser un besoin et suivre sa réalisation : spécifications, user stories, critères d'acceptation, recette, Scrum, Azure DevOps.
+- Développer et vérifier un flux de données : Java, Quarkus, SQL (Oracle, PostgreSQL).
+- Langues : français, anglais B2.
+
+## Activité indépendante
+
+À partir de janvier 2027, il lance son activité : des sites et des outils web pour les indépendants et les petites entreprises. Site : https://guilhem-albus.com/
+
+## Contact
+
+- E-mail : albusguilhem@gmail.com
+- Téléphone : 06 95 63 65 30 (aussi sur WhatsApp : https://wa.me/33695636530)
+- LinkedIn : https://www.linkedin.com/in/guilhem-albus/
+- GitHub : https://github.com/GuilhemAl
+- CV (PDF) : https://portfolio.guilhem-albus.com/Guilhem%20Albus%20%E2%80%94%20CV.pdf
+
+## Pages
+
+- [Accueil](https://portfolio.guilhem-albus.com/) ([English](https://portfolio.guilhem-albus.com/en))
+- [Profil](https://portfolio.guilhem-albus.com/about)
+- [Expérience](https://portfolio.guilhem-albus.com/experience)
+- [Formation](https://portfolio.guilhem-albus.com/academics)
+- [Compétences](https://portfolio.guilhem-albus.com/skills)
+- [Projet : De la prescription à l'usage (mémoire de master)](https://portfolio.guilhem-albus.com/projets/memoire)
+- [Projet : Du screencast au tutoriel](https://portfolio.guilhem-albus.com/projets/tutoriel)
+- [Projet : Portfolio personnel](https://portfolio.guilhem-albus.com/projets/portfolio)
