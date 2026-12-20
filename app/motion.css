@@ -253,14 +253,14 @@ html.still .home canvas {
     opacity: 1;
   }
 }
+/* Only the clip moves: an opacity here would leave the heading at 40 % until it is
+   scrolled to, and accessibility checkers (WAVE) read that as a contrast failure. */
 @keyframes heading-in {
   from {
     clip-path: inset(0 -10% 70% -10%);
-    opacity: 0.4;
   }
   to {
     clip-path: inset(-12% -10% -14% -10%);
-    opacity: 1;
   }
 }
 @keyframes leave-title {

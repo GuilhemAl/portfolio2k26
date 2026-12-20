@@ -138,7 +138,11 @@ export function Home({ lang }: { lang: Lang }) {
             src="/images/portrait-veste.webp"
             width={960}
             height={1200}
-            alt="Guilhem Albus"
+            alt={
+              fr
+                ? "Portrait de face, en veste bleu marine sur un t-shirt noir."
+                : "Front-facing portrait, wearing a navy blazer over a black T-shirt."
+            }
             unoptimized
           />
           <figcaption>Guilhem Albus</figcaption>
