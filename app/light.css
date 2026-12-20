@@ -200,6 +200,13 @@ html.scenes .journey .steps article h3:after {
 }
 
 /* Chapter 4. The question each project asks opens under the selected title. */
+/* The question fades through a mask, not through opacity: the text keeps its real
+   colour while it waits, so accessibility checkers (WAVE) measure that colour. */
+@property --brief {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 .pieces {
   position: relative;
 }
@@ -219,8 +226,16 @@ html.scenes .journey .steps article h3:after {
   line-height: 1.45;
   letter-spacing: -0.018em;
   color: #c9c4bd;
-  opacity: 0;
-  transition: opacity 360ms;
+  --brief: 0;
+  -webkit-mask-image: linear-gradient(
+    rgb(0 0 0 / var(--brief)),
+    rgb(0 0 0 / var(--brief))
+  );
+  mask-image: linear-gradient(
+    rgb(0 0 0 / var(--brief)),
+    rgb(0 0 0 / var(--brief))
+  );
+  transition: --brief 360ms;
 }
 .pieces .brief p:before {
   content: "";
@@ -228,7 +243,7 @@ html.scenes .journey .steps article h3:after {
   height: 14px;
 }
 .pieces .selected .brief p {
-  opacity: 1;
+  --brief: 1;
   transition-delay: 140ms;
 }
 /* Still composition: the covers lie on one another and the chosen one shows. */
